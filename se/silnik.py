@@ -159,7 +159,7 @@ def wnioskuj_wstecz(baza, cel, fakty, zapytaj, slad=None, powod=None):
             #         znana = wnioskuj_wstecz(baza, atrybut, fakty, zapytaj, slad, regula)
             znana = wnioskuj_wstecz(baza, atrybut, fakty, zapytaj, slad, regula)
             #         Jeśli znana jest None albo warunek nie jest spełniony: spelniona = False i break.
-            if None or not OPERATORY[op](znana, wartosc):
+            if znana is None or not OPERATORY[op](znana, wartosc):
                 spelniona = False
                 break
         if spelniona:
@@ -214,8 +214,13 @@ def zapytaj_konsola(baza):
 
 if __name__ == "__main__":
     # Część 5 instrukcji: tu podmieniasz plik bazy i przykładowe fakty na swoje.
-    PLIK_BAZY = Path(__file__).parent.parent / "wiedza" / "kawa.json"
-    FAKTY = {"temperatura": 18, "pora_dnia": "rano", "dodatek": "brak", "kofeina_ok": "tak"}
+    PLIK_BAZY = Path(__file__).parent.parent / "wiedza" / "moja_dziedzina.json"
+    FAKTY = {
+        "wolne_godziny": 12,
+        "poziom_energii": "wysoki",
+        "obowiazki_jutro": "brak",
+        "znajomosc_gatunku": "weteran",
+    }
 
     baza = wczytaj_baze(PLIK_BAZY)
     cel = baza["cel"]

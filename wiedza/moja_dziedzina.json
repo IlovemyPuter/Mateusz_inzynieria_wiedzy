@@ -1,5 +1,180 @@
-{"id": "R9",
- "jesli": [["rodzaj_kawy", "==", "zimna"], ["dodatek", "==", "czekolada"]],
- "to": ["kawa", "chocolate cold coffee"],
- "metafora": "Na zimno i z czekoladą.",
- "coto": "Schłodzona kawa z czekoladą."}
+{
+  "nazwa": "Czy zdążę dziś przejść Playrooms",
+  "cel": "decyzja_playrooms",
+  "atrybuty": {
+    "wolne_godziny": {
+      "typ": "liczba",
+      "pytanie": "Ile masz dzisiaj wolnych godzin na granie?",
+      "zakres": [0, 24]
+    },
+    "poziom_energii": {
+      "typ": "wybor",
+      "pytanie": "Jaki jest Twój aktualny poziom energii?",
+      "wartosci": ["wysoki", "sredni", "niski"]
+    },
+    "obowiazki_jutro": {
+      "typ": "wybor",
+      "pytanie": "Jakie masz obowiązki jutro rano?",
+      "wartosci": ["brak", "lekkie", "wazne"]
+    },
+    "znajomosc_gatunku": {
+      "typ": "wybor",
+      "pytanie": "Jakie masz doświadczenie w grach typu backrooms/horror?",
+      "wartosci": ["weteran", "sredni", "nowicjusz"]
+    },
+    "realny_czas": {
+      "typ": "wniosek",
+      "wartosci": ["wystarczajacy", "na_styk", "za_malo"]
+    },
+    "gotowosc_psychiczna": {
+      "typ": "wniosek",
+      "wartosci": ["pelna", "ograniczona", "brak"]
+    },
+    "decyzja_playrooms": {
+      "typ": "wniosek",
+      "wartosci": [
+        "przejdz_calosc_dzis",
+        "przejdz_speedrunem",
+        "podziel_na_dwie_sesje",
+        "zagraj_godzine_na_probe",
+        "odpusc_dzis"
+      ]
+    }
+  },
+  "reguly": [
+    {
+      "id": "R1",
+      "jesli": [["wolne_godziny", "<", 8]],
+      "to": ["realny_czas", "za_malo"],
+      "metafora": "Gra trwa około 10 godzin, więc poniżej 8 godzin nie ma szans na ukończenie jej za jednym razem."
+    },
+    {
+      "id": "R2",
+      "jesli": [["wolne_godziny", ">=", 12]],
+      "to": ["realny_czas", "wystarczajacy"],
+      "metafora": "12 godzin lub więcej daje bezpieczny zapas czasu nawet przy błądzeniu po poziomach."
+    },
+    {
+      "id": "R3",
+      "jesli": [["wolne_godziny", ">=", 10], ["znajomosc_gatunku", "==", "weteran"]],
+      "to": ["realny_czas", "wystarczajacy"],
+      "metafora": "Weteran gatunku przejdzie grę w bazowe 10 godzin bez zacinania się na zagadkach."
+    },
+    {
+      "id": "R4",
+      "jesli": [["wolne_godziny", ">=", 10], ["znajomosc_gatunku", "==", "sredni"]],
+      "to": ["realny_czas", "na_styk"],
+      "metafora": "Przy średnim doświadczeniu 10 godzin wystarczy tylko przy dobrym tempie."
+    },
+    {
+      "id": "R5",
+      "jesli": [["wolne_godziny", ">=", 10], ["znajomosc_gatunku", "==", "nowicjusz"]],
+      "to": ["realny_czas", "za_malo"],
+      "metafora": "Nowicjusz potrzebuje więcej niż 10 godzin na zrozumienie mechanik i szukanie wyjść."
+    },
+    {
+      "id": "R6",
+      "jesli": [["wolne_godziny", ">=", 8], ["wolne_godziny", "<", 10], ["znajomosc_gatunku", "==", "weteran"]],
+      "to": ["realny_czas", "na_styk"],
+      "metafora": "Doświadczony gracz może urwać 1–2 godziny z bazowego czasu gry."
+    },
+    {
+      "id": "R7",
+      "jesli": [["wolne_godziny", ">=", 8], ["wolne_godziny", "<", 10], ["znajomosc_gatunku", "!=", "weteran"]],
+      "to": ["realny_czas", "za_malo"],
+      "metafora": "Bez dużego doświadczenia 8–9 godzin to za mało na 10-godzinną produkcję."
+    },
+    {
+      "id": "R8",
+      "jesli": [["poziom_energii", "==", "niski"]],
+      "to": ["gotowosc_psychiczna", "brak"],
+      "metafora": "Zmęczenie uniemożliwia wielogodzinne skupienie w grze eksploracyjnej."
+    },
+    {
+      "id": "R9",
+      "jesli": [["obowiazki_jutro", "==", "wazne"]],
+      "to": ["gotowosc_psychiczna", "brak"],
+      "metafora": "Ważne obowiązki rano wykluczają zarwanie nocy na 10-godzinną sesję."
+    },
+    {
+      "id": "R10",
+      "jesli": [["poziom_energii", "==", "wysoki"], ["obowiazki_jutro", "==", "brak"]],
+      "to": ["gotowosc_psychiczna", "pelna"],
+      "metafora": "Pełna energia i wolny poranek to idealne warunki na maraton z grą."
+    },
+    {
+      "id": "R11",
+      "jesli": [["poziom_energii", "==", "wysoki"], ["obowiazki_jutro", "==", "lekkie"]],
+      "to": ["gotowosc_psychiczna", "ograniczona"],
+      "metafora": "Wysoka energia pozwala grać długo, ale lekkie obowiązki rano wymuszają kontrolę zegarka."
+    },
+    {
+      "id": "R12",
+      "jesli": [["poziom_energii", "==", "sredni"], ["obowiazki_jutro", "==", "brak"]],
+      "to": ["gotowosc_psychiczna", "ograniczona"],
+      "metafora": "Brak obowiązków pomaga, ale średnia energia może nie wystarczyć na pełne 10 godzin."
+    },
+    {
+      "id": "R13",
+      "jesli": [["poziom_energii", "==", "sredni"], ["obowiazki_jutro", "==", "lekkie"]],
+      "to": ["gotowosc_psychiczna", "brak"],
+      "metafora": "Połączenie średniego zmęczenia i porannych obowiązków zniechęca do długiego maratonu."
+    },
+    {
+      "id": "R14",
+      "jesli": [["gotowosc_psychiczna", "==", "brak"]],
+      "to": ["decyzja_playrooms", "odpusc_dzis"],
+      "metafora": "Brak gotowości psychicznej lub ważne sprawy jutro oznaczają, że dziś lepiej nie zaczynać maratonu.",
+      "coto": "Odłóż grę na inny dzień i zadbaj o odpoczynek lub przygotowanie do jutrzejszych obowiązków."
+    },
+    {
+      "id": "R15",
+      "jesli": [["realny_czas", "==", "wystarczajacy"], ["gotowosc_psychiczna", "==", "pelna"]],
+      "to": ["decyzja_playrooms", "przejdz_calosc_dzis"],
+      "metafora": "Masz zarówno zapas czasu, jak i pełną energię na ukończenie całej gry dzisiaj.",
+      "coto": "Pełne przejście Playrooms w jednej sesji bez pośpiechu."
+    },
+    {
+      "id": "R16",
+      "jesli": [["realny_czas", "==", "wystarczajacy"], ["gotowosc_psychiczna", "==", "ograniczona"]],
+      "to": ["decyzja_playrooms", "podziel_na_dwie_sesje"],
+      "metafora": "Czasu jest dużo, ale ograniczona energia sugeruje przerwę w połowie gry.",
+      "coto": "Przejście połowy gry dzisiaj (ok. 5 godzin) i dokończenie reszty w kolejnym terminie."
+    },
+    {
+      "id": "R17",
+      "jesli": [["realny_czas", "==", "na_styk"], ["gotowosc_psychiczna", "==", "pelna"]],
+      "to": ["decyzja_playrooms", "przejdz_speedrunem"],
+      "metafora": "Pełna energia pozwoli utrzymać wysokie tempo, żeby zmieścić się w czasie na styk.",
+      "coto": "Szybkie przejście głównych celów bez zbędnego zwiedzania i szukania sekretów."
+    },
+    {
+      "id": "R18",
+      "jesli": [["realny_czas", "==", "na_styk"], ["gotowosc_psychiczna", "==", "ograniczona"]],
+      "to": ["decyzja_playrooms", "podziel_na_dwie_sesje"],
+      "metafora": "Czas na styk i ograniczona energia to ryzyko niedokończenia gry przed snem.",
+      "coto": "Rozbicie rozgrywki na dwie krótsze sesje po około 5 godzin."
+    },
+    {
+      "id": "R19",
+      "jesli": [["realny_czas", "==", "za_malo"], ["gotowosc_psychiczna", "==", "pelna"]],
+      "to": ["decyzja_playrooms", "podziel_na_dwie_sesje"],
+      "metafora": "Nie przejdziesz całości dziś, ale masz siłę na solidny pierwszy etap.",
+      "coto": "Zrobienie pierwszej połowy gry dzisiaj i dokończenie jutro."
+    },
+    {
+      "id": "R20",
+      "jesli": [["realny_czas", "==", "za_malo"], ["gotowosc_psychiczna", "==", "ograniczona"], ["wolne_godziny", ">=", 2]],
+      "to": ["decyzja_playrooms", "zagraj_godzine_na_probe"],
+      "metafora": "Masz chociaż 2 godziny i trochę siły, więc możesz poznać klimat gry bez presji.",
+      "coto": "Krótka, godzinna sesja zapoznawcza z pierwszymi poziomami Playrooms."
+    },
+    {
+      "id": "R21",
+      "jesli": [["realny_czas", "==", "za_malo"], ["gotowosc_psychiczna", "==", "ograniczona"], ["wolne_godziny", "<", 2]],
+      "to": ["decyzja_playrooms", "odpusc_dzis"],
+      "metafora": "Poniżej 2 wolnych godzin nie opłaca się nawet uruchamiać gry eksploracyjnej.",
+      "coto": "Rezygnacja z gry dzisiaj z powodu zbyt krótkiego okna czasowego."
+    }
+  ]
+}

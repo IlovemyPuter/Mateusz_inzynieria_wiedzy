@@ -20,6 +20,11 @@ for wejscie, oczekiwane, oczekiwany_slad in PRZYPADKI:
 
     zadane = []
     def zapytaj(atrybut, powod):
+        """Zastępuje konsolę w teście, zwracając dane z bieżącego przypadku.
+
+        Zapisuje nazwę każdego pytanego atrybutu, aby test mógł wykryć
+        wielokrotne pytanie o tę samą daną.
+        """
         zadane.append(atrybut)
         return wejscie[atrybut]
     wstecz = wnioskuj_wstecz(baza, "kawa", {}, zapytaj, [])

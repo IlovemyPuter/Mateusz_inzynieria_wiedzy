@@ -26,17 +26,46 @@ MIN_POZIOMOW = 3
 
 
 def jest_liczba(x):
+    """Sprawdza, czy wartość jest liczbą obsługiwaną w definicji zakresu.
+
+    Args:
+        x: Wartość do sprawdzenia.
+
+    Returns:
+        True dla int lub float, z wyjątkiem bool; w przeciwnym razie False.
+    """
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
 def literowka(pole, znane):
-    """Podpowiedź dla pola z polskim znakiem albo wielką literą, np. „wartości” → „wartosci”."""
+    """Buduje podpowiedź, gdy nazwa pola wygląda na typową literówkę.
+
+    Porównuje nazwę po zamianie polskich znaków i normalizacji wielkości
+    liter z zestawem poprawnych nazw.
+
+    Args:
+        pole: Nazwa pola podana w bazie.
+        znane: Zbiór dozwolonych nazw.
+
+    Returns:
+        Pusty tekst albo komunikat z sugerowaną poprawną nazwą.
+    """
     zamiana = str.maketrans("ąćęłńóśźż", "acelnoszz")
     kandydat = pole.lower().translate(zamiana)
     return f" — czy chodziło o '{kandydat}'?" if kandydat in znane and kandydat != pole else ""
 
 
 def sprawdz_atrybuty(baza, raport):
+    """Waliduje deklaracje atrybutów i zapisuje diagnostykę w raporcie.
+
+    Args:
+        baza: Obiekt bazy wiedzy.
+        raport: Lista, do której dopisywane są pary (poziom, komunikat).
+
+    Returns:
+        Słownik deklaracji atrybutów, jeśli jest poprawną, niepustą mapą;
+        w przeciwnym razie pusty słownik.
+    """
     atrybuty = baza.get("atrybuty")
     if not isinstance(atrybuty, dict) or not atrybuty:
         raport.append(("BŁĄD", "'atrybuty' musi być niepustym słownikiem {nazwa: opis}"))
@@ -75,6 +104,19 @@ def sprawdz_atrybuty(baza, raport):
 
 
 def sprawdz_warunek(war, atrybuty, gdzie, raport):
+    """Sprawdza podstawową strukturę warunku i zgodność typów operatora.
+
+    Args:
+        war: Warunek w postaci [nazwa_atrybutu, operator, wartość].
+        atrybuty: Deklaracje atrybutów używane do sprawdzenia typu.
+        gdzie: Opis lokalizacji warunku do umieszczenia w komunikacie.
+        raport: Lista, do której dopisywane są błędy walidacji.
+
+    Returns:
+        False, jeśli warunek nie ma wymaganej trójki lub nazwy i operatora
+        tekstowego; True, jeśli jego podstawowa struktura jest poprawna.
+        Niektóre błędy wartości są raportowane osobno i nie zmieniają wyniku.
+    """
     if not (isinstance(war, list) and len(war) == 3):
         raport.append(("BŁĄD", f"{gdzie}: warunek musi być trójką [atrybut, operator, wartość], jest: {war!r}"))
         return False
@@ -94,6 +136,21 @@ def sprawdz_warunek(war, atrybuty, gdzie, raport):
 
 
 def sprawdz_reguly(baza, atrybuty, raport):
+    """Waliduje listę reguł i zwraca reguły o użytecznej strukturze.
+
+    Sprawdza pola, warunki i wniosek każdej reguły, a ostrzeżenia i błędy
+    dopisuje do raportu. Reguła może trafić na listę wynikową mimo ostrzeżenia
+    albo błędu wartości, jeśli jej struktura nie została odrzucona.
+
+    Args:
+        baza: Obiekt bazy wiedzy zawierający reguły.
+        atrybuty: Deklaracje atrybutów, względem których sprawdzane są reguły.
+        raport: Lista diagnostyk w postaci par (poziom, komunikat).
+
+    Returns:
+        Listę reguł, których podstawowa struktura pozwala uwzględnić je
+        w dalszym sprawdzaniu.
+    """
     reguly = baza.get("reguly")
     if not isinstance(reguly, list) or not reguly:
         raport.append(("BŁĄD", "'reguly' musi być niepustą listą reguł"))
@@ -135,10 +192,32 @@ def sprawdz_reguly(baza, atrybuty, raport):
 
 
 def poziomy(baza, reguly):
-    """Najdłuższy łańcuch atrybutów: dana wejściowa = 1, wniosek = 1 + najwyższy poziom jego przesłanek."""
+    """Oblicza poziom celu na podstawie zależności między atrybutami.
+
+    Dana bez reguł ustalających ma poziom 1. Atrybut wyprowadzany przez reguły
+    ma poziom o jeden większy niż najwyższy poziom jego przesłanek. Wynik dla
+    celu odpowiada długości najdłuższego łańcucha wnioskowania.
+
+    Args:
+        baza: Baza wiedzy, z której pobierany jest atrybut "cel".
+        reguly: Reguły uwzględniane podczas budowania zależności.
+
+    Returns:
+        Poziom atrybutu celu; dla wykrytej krawędzi cyklu rekurencja zwraca 0.
+    """
     pamiec = {}
 
     def poziom(atr, w_toku=()):
+        """Wyznacza poziom atrybutu rekurencyjnie, zapamiętując wyniki.
+
+        Args:
+            atr: Nazwa atrybutu, którego poziom jest obliczany.
+            w_toku: Krotka atrybutów na bieżącej ścieżce rekurencji.
+
+        Returns:
+            Liczbę oznaczającą poziom atrybutu; wartość 0 sygnalizuje cykl
+            wykryty na bieżącej ścieżce.
+        """
         if atr in pamiec:
             return pamiec[atr]
         if atr in w_toku:
@@ -153,6 +232,19 @@ def poziomy(baza, reguly):
 
 
 def sprawdz(sciezka):
+    """Sprawdza składnię JSON, strukturę bazy i wymagania Z2.
+
+    Wypisuje raport diagnostyczny. Ostrzeżenia nie powodują niezerowego kodu
+    zakończenia; błędy składni lub błędy walidacji powodują zwrot wartości 1.
+
+    Args:
+        sciezka: Ścieżka do pliku JSON z bazą wiedzy.
+
+    Returns:
+        0, gdy nie wykryto błędów walidacji, albo 1, gdy wykryto błąd.
+        Niespełnione wymagania Z2 są raportowane jako TAK/NIE, ale same nie
+        zmieniają kodu zakończenia.
+    """
     tekst = Path(sciezka).read_text(encoding="utf-8")
     try:
         baza = json.loads(tekst)
@@ -190,7 +282,7 @@ def sprawdz(sciezka):
     decyzje = [r for r in slowniki if isinstance(r.get("to"), list) and r["to"][:1] == [cel]]
     wymagania = [
         (len(wszystkie) >= MIN_REGUL, f"co najmniej {MIN_REGUL} reguł (jest {len(wszystkie)})"),
-        (lp >= MIN_POZIOMOW, f"łańcuch co najmniej {MIN_POZIOMOW} poziomów atrybutów: wejście → wniosek pośredni → cel (jest {lp})"),
+        (lp >= MIN_POZIOMOW, f"łańcuch co najmniej {MIN_POZIOMOW} poziomów atrybutów: wejście -> wniosek pośredni -> cel (jest {lp})"),
         (bool(slowniki) and all(str(r.get("metafora", "")).strip() for r in slowniki), "pole 'metafora' w każdej regule"),
         (bool(decyzje) and all(str(r.get("coto", "")).strip() for r in decyzje), "pole 'coto' w każdej regule z decyzją końcową"),
     ]

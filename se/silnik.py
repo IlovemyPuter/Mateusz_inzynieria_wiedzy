@@ -171,6 +171,16 @@ def wnioskuj_wstecz(baza, cel, fakty, zapytaj, slad=None, powod=None):
     return None
 
 
+def opisz_regule(regula):
+    """Zwraca czytelny opis reguły."""
+    warunki = " ORAZ ".join(
+        f"{atrybut} {op} {wartosc!r}"
+        for atrybut, op, wartosc in regula["jesli"]
+    )
+    atrybut, wartosc = regula["to"]
+    return f"{regula['id']}: JEŚLI {warunki} TO {atrybut} = {wartosc!r}"
+
+
 def zapytaj_konsola(baza):
     """Tworzy funkcję, która pobiera i waliduje odpowiedzi w konsoli.
 
@@ -188,8 +198,7 @@ def zapytaj_konsola(baza):
 
         Args:
             atrybut: Nazwa atrybutu wejściowego, o który należy zapytać.
-            powod: Reguła, której przesłanka wymaga tej danej; obecnie nie jest
-                wykorzystywana do budowy tekstu pytania.
+            powod: Reguła, której przesłanka wymaga tej danej.
 
         Returns:
             Wartość odpowiedzi jako float dla typu liczbowego albo tekst
@@ -199,6 +208,9 @@ def zapytaj_konsola(baza):
         podpowiedz = f" ({'/'.join(opis['wartosci'])})" if "wartosci" in opis else ""
         while True:
             odp = input(f"{opis.get('pytanie', atrybut)}{podpowiedz} ").strip()
+            if odp == "?":
+                print(f"   Pytam, bo sprawdzam regułę: {opisz_regule(powod)}")
+                continue
             if opis.get("typ") == "liczba":
                 try:
                     return float(odp.replace(",", "."))
@@ -210,6 +222,25 @@ def zapytaj_konsola(baza):
                 continue
             return odp
     return zapytaj
+
+# te 2 funkcje są potrzebne w app.py, aby wyświetlić opis decyzji i ślad reguł
+def coto(baza, slad):
+    """Zwraca opis końcowego wniosku na podstawie zastosowanych reguł."""
+    for regula_id in reversed(slad):
+        regula = next((r for r in baza["reguly"] if r["id"] == regula_id), None)
+        if regula and "coto" in regula:
+            return regula["coto"]
+    return "Brak dodatkowego opisu dla uzyskanej decyzji."
+
+
+def wyjasnij_jak(baza, slad):
+    """Zwraca czytelny opis kolejnych zastosowanych reguł."""
+    kroki = []
+    for regula_id in slad:
+        regula = next((r for r in baza["reguly"] if r["id"] == regula_id), None)
+        if regula:
+            kroki.append(f"{regula['id']}: {regula.get('metafora', 'Brak metafory.')}")
+    return kroki
 
 
 if __name__ == "__main__":
